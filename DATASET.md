@@ -24,4 +24,3 @@ export STAR_DATA_ROOT=/absolute/path/to/STAR_SGG
 edit is required. The launcher also accepts `GLOVE_DIR` and `DET_INIT_WEIGHT`
 for the GloVe directory and detector initialization checkpoint.
 
-The dataset and generated cache files are intentionally excluded from Git.
