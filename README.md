@@ -41,8 +41,9 @@ structure.
 
 ## Pretrained Models
 
-Pretrained checkpoints for PredCls, SGCls, and SGDet will be released on
-Hugging Face.
+
+Pretrained checkpoints for PredCls, SGCls, and SGDet on STAR are available at
+[confusq/RDR](https://huggingface.co/confusq/RDR).
 
 ## Required Files and Paths
 
