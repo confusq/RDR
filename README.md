@@ -108,6 +108,4 @@ This code is developed on top of
 [SGG-ToolKit](https://github.com/Zhuzi24/SGG-ToolKit). We thank the authors for
 making their code available.
 
-## Citation
 
-Citation information will be added after publication.
