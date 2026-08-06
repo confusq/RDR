@@ -8,7 +8,6 @@ enabled:
 - OIC enables the object anchor and interaction corridor on local windows;
 - CGR uses residual top-k routing with four pairs per subject and a global cap
   of 1024;
-- global memory and the interaction corridor are disabled on the CGR branch.
 
 ## Required Inputs
 
