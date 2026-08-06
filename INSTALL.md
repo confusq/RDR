@@ -88,16 +88,7 @@ The HBB path uses the repository-compatible MMDetection implementation under
 `lib_mmdet/`. Follow the SGG-ToolKit installation notes if the environment's
 `mmdet` package must be replaced or placed earlier on `PYTHONPATH`.
 
-## 5. Verify The Checkout
 
-```bash
-cd /path/to/RDR
-python -m pytest -q tests
-python -m compileall -q maskrcnn_benchmark tools configs
-bash Scripts/predcls.sh dry_run
-bash Scripts/sgcls.sh dry_run
-bash Scripts/sgdet.sh dry_run
-```
 
 If an editable install resolves to an old checkout, remove stale
 `maskrcnn-benchmark.egg-link`, `mmrotate.egg-link`, and matching entries in
