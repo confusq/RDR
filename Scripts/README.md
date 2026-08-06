@@ -34,24 +34,3 @@ bash Scripts/predcls.sh test /path/to/predcls_checkpoint.pth
 bash Scripts/sgcls.sh test /path/to/sgcls_checkpoint.pth
 bash Scripts/sgdet.sh test /path/to/sgdet_checkpoint.pth
 ```
-
-
-## Optional Environment Variables
-
-- `CUDA_VISIBLE_DEVICES`, default `0`
-- `NUM_GPU`, default `1`
-- `PYTHON_BIN`, default `python3`
-- `OUTPUT_ROOT`, default `<repo>/outputs`
-- `MAX_ITER`, `SOLVER_STEPS`, `WARMUP_ITERS`
-- `VAL_PERIOD`, `CHECKPOINT_PERIOD`
-- `IMS_PER_BATCH`, `TEST_IMS_PER_BATCH`
-- `SKIP_TEST`, default `0`
-
-PredCls defaults to `10000/(6500,8000)`. SGCls and SGDet default to
-`5000/(3000,4000)`. Additional configuration overrides can be appended to a
-launcher command:
-
-```bash
-bash Scripts/predcls.sh test /path/to/model.pth \
-  TEST.RELATION.RECALL_AT_K "(20,50,100)"
-```
