@@ -1,0 +1,111 @@
+{
+  "object_aliases": {
+    "aircraft": ["aircraft", "airplane", "plane"],
+    "airplane": ["aircraft", "airplane", "plane"],
+    "apron": ["apron", "airport_apron"],
+    "taxiway": ["taxiway"],
+    "runway": ["runway"],
+    "boarding_bridge": ["boarding_bridge", "boarding bridge"],
+    "terminal": ["terminal"]
+  },
+  "predicate_pretty_map": {
+    "run along": "run_along",
+    "not run along": "not_run_along",
+    "running along the same taxiway with": "same_taxiway",
+    "running along the different taxiway with": "diff_taxiway",
+    "running along the different runway with": "diff_runway",
+    "parallelly parked on": "parallel_parked_on",
+    "isolatedly parked on": "isolated_parked_on",
+    "randomly parked on": "random_parked_on",
+    "incorrectly parked on": "incorrect_parked_on",
+    "parking in the same apron with": "same_apron",
+    "parking in the different apron with": "diff_apron",
+    "parked alongside with": "parked_alongside",
+    "not parked alongside with": "not_parked_alongside",
+    "adjacent": "adjacent",
+    "approach": "approach",
+    "connect": "connect"
+  },
+  "groups": [
+    {
+      "name": "airport_connectivity",
+      "title": "airport_connectivity",
+      "enabled": true,
+      "color": [0, 215, 255],
+      "max_edges_per_panel": 12,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["taxiway", "runway"],
+          "object_names": ["runway", "taxiway"],
+          "predicate_names": [
+            "connect",
+            "run along",
+            "not run along",
+            "running along the same taxiway with",
+            "running along the different taxiway with",
+            "running along the different runway with"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "airport_airplane_surface",
+      "title": "airport_airplane_surface",
+      "enabled": true,
+      "color": [80, 210, 120],
+      "max_edges_per_panel": 10,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["aircraft", "airplane"],
+          "object_names": ["apron", "runway", "taxiway"],
+          "predicate_names": [
+            "parallelly parked on",
+            "isolatedly parked on",
+            "randomly parked on",
+            "incorrectly parked on"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "airport_airplane_airplane",
+      "title": "airport_airplane_airplane",
+      "enabled": true,
+      "color": [255, 140, 0],
+      "max_edges_per_panel": 10,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["aircraft", "airplane"],
+          "object_names": ["aircraft", "airplane"],
+          "predicate_names": [
+            "parking in the same apron with",
+            "parking in the different apron with",
+            "parked alongside with",
+            "not parked alongside with"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "airport_terminal_bridge",
+      "title": "airport_terminal_bridge",
+      "enabled": false,
+      "color": [180, 80, 255],
+      "max_edges_per_panel": 8,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["boarding_bridge"],
+          "object_names": ["terminal", "aircraft", "airplane"],
+          "predicate_names": [
+            "adjacent",
+            "approach"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "object_aliases": {
+    "vehicle": ["vehicle", "car", "truck", "bus"],
+    "road": ["road", "street"],
+    "lane": ["lane"]
+  },
+  "predicate_pretty_map": {
+    "driving in the same direction with": "same_direction",
+    "driving in the opposite direction with": "opposite_direction",
+    "driving in the same lane with": "same_lane",
+    "driving in the different lane with": "diff_lane",
+    "within safe distance of": "safe_distance",
+    "within danger distance of": "danger_distance",
+    "driving alongside with": "alongside",
+    "drive toward": "toward",
+    "drive off": "drive_off"
+  },
+  "groups": [
+    {
+      "name": "road_vehicle_direction",
+      "title": "road_vehicle_direction",
+      "enabled": true,
+      "color": [60, 180, 255],
+      "max_edges_per_panel": 12,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["vehicle"],
+          "object_names": ["vehicle"],
+          "predicate_names": [
+            "driving in the same direction with",
+            "driving in the opposite direction with",
+            "driving alongside with",
+            "drive toward",
+            "drive off"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "road_vehicle_spacing",
+      "title": "road_vehicle_spacing",
+      "enabled": true,
+      "color": [120, 90, 255],
+      "max_edges_per_panel": 12,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["vehicle"],
+          "object_names": ["vehicle"],
+          "predicate_names": [
+            "driving in the same lane with",
+            "driving in the different lane with",
+            "within safe distance of",
+            "within danger distance of"
+          ]
+        }
+      ]
+    }
+  ]
+}

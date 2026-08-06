@@ -1,0 +1,373 @@
+GLOVE_DIR: " "
+INPUT:
+  MIN_SIZE_TRAIN: (600,)
+  MAX_SIZE_TRAIN: 1000
+  MIN_SIZE_TEST: 600
+  MAX_SIZE_TEST: 1000
+MODEL:
+  META_ARCHITECTURE: "GeneralizedRCNN"
+  WEIGHT: "catalog://ImageNetPretrained/FAIR/20171220/X-101-32x8d"
+  BACKBONE:
+    CONV_BODY: "R-101-FPN" # VGG-16
+  RESNETS:
+    BACKBONE_OUT_CHANNELS: 256
+    STRIDE_IN_1X1: False
+    NUM_GROUPS: 32
+    WIDTH_PER_GROUP: 8
+  RELATION_ON: True
+  ATTRIBUTE_ON: False
+  FLIP_AUG: False            # if there is any left-right relation, FLIP AUG should be false
+  RPN:
+    USE_FPN: True
+    ANCHOR_SIZES: (32, 64, 128, 256, 512)
+    ANCHOR_STRIDE: (4, 8, 16, 32, 64)
+    ASPECT_RATIOS: (0.23232838, 0.63365731, 1.28478321, 3.15089189)   # from neural-motifs
+    PRE_NMS_TOP_N_TRAIN: 6000
+    PRE_NMS_TOP_N_TEST: 6000
+    POST_NMS_TOP_N_TRAIN: 1000
+    POST_NMS_TOP_N_TEST: 1000
+    FPN_POST_NMS_TOP_N_TRAIN: 1000
+    FPN_POST_NMS_TOP_N_TEST: 1000
+    FPN_POST_NMS_PER_BATCH: False
+    RPN_MID_CHANNEL: 256
+  ROI_HEADS:
+    USE_FPN: True
+    POSITIVE_FRACTION: 0.5
+    BG_IOU_THRESHOLD: 0.3
+    BATCH_SIZE_PER_IMAGE: 256
+    DETECTIONS_PER_IMG: 80
+    NMS_FILTER_DUPLICATES: True
+  ROI_BOX_HEAD:
+    POOLER_RESOLUTION: 7
+    POOLER_SCALES: (0.25, 0.125, 0.0625, 0.03125)
+    POOLER_SAMPLING_RATIO: 2
+    FEATURE_EXTRACTOR: "FPN2MLPFeatureExtractor"
+    PREDICTOR: "FPNPredictor"
+    NUM_CLASSES:    49    # #         151    # 151 for VG, 1201 for GQA
+    MLP_HEAD_DIM: 4096
+  ROI_ATTRIBUTE_HEAD:
+    FEATURE_EXTRACTOR: "FPN2MLPFeatureExtractor"
+    PREDICTOR: "FPNPredictor"
+    USE_BINARY_LOSS: True           # choose binary, because cross_entropy loss deteriorate the box head, even with 0.1 weight
+    POS_WEIGHT: 50.0
+    ATTRIBUTE_LOSS_WEIGHT: 1.0
+    NUM_ATTRIBUTES: 201             # 201 for VG, 501 for GQA
+    MAX_ATTRIBUTES: 10             
+    ATTRIBUTE_BGFG_SAMPLE: True    
+    ATTRIBUTE_BGFG_RATIO: 3        
+  ROI_RELATION_HEAD:
+    GPSNET_MODULE:
+      GRAPH_HIDDEN_DIM: 512
+      GRAPH_ITERATION_NUM: 2
+      ITERATE_MP_PAIR_REFINE: 2
+      MP_ON_VALID_PAIRS: false
+      MP_VALID_PAIRS_NUM: 200
+      RELNESS_MP_WEIGHTING: false
+    HETSGG:
+      IS_EXPERT: true
+      USE_REL_PN: false
+      NUM_RELATION: 4
+      N_BASES: 2
+      H_DIM: 128
+      FEATURE_UPDATE_STEP: 2
+      SCORE_UPDATE_STEP: 2
+      CLASS_AGG: 'mean'
+      VANILLA: false
+    FREQUENCY_BAIS: true  ## BGNN HETSGG
+    CLASSIFIER: linear  #  BGNN HETSGG
+    CLASSIFIER_WEIGHT_SCALE: false
+    FIX_CLASSIFIER_WEIGHT: false
+    FIX_FEATURE: false
+    EDGE_FEATURES_REPRESENTATION: fusion # BGNN
+    REL_OBJ_MULTI_TASK_LOSS: false # BGNN  Hetsgg
+    USE_GT_BOX: True
+    USE_GT_OBJECT_LABEL: True
+    REQUIRE_BOX_OVERLAP: False              # for sgdet, during training, only train pairs with overlap
+    ADD_GTBOX_TO_PROPOSAL_IN_TRAIN: True    # for sgdet only, in case some gt boxes are missing
+    NUM_CLASSES: 59     # #       51    # 51 for VG, 201 for GQA (not contain "to the left of" & "to the right of")
+    BATCH_SIZE_PER_IMAGE: 4096 #1024      # sample as much as possible  CHANGE rs  2048 for HBB
+    POSITIVE_FRACTION: 0.25
+    CONTEXT_POOLING_DIM: 4096
+    BGNN_CONTEXT_POOLING_DIM: 2048
+    CONTEXT_HIDDEN_DIM: 512         #1024 for VCTree
+    POOLING_ALL_LEVELS: True
+    LABEL_SMOOTHING_LOSS: False
+    FEATURE_EXTRACTOR: "RelationFeatureExtractor"
+    #################### Select Relationship Model ####################
+    #PREDICTOR: "MotifPredictor"
+    #PREDICTOR: "VCTreePredictor"
+    PREDICTOR: "TransformerPredictor"
+#    PREDICTOR: "CausalAnalysisPredictor"
+    ################# Parameters for Motif Predictor ##################
+    CONTEXT_OBJ_LAYER: 1
+    CONTEXT_REL_LAYER: 1
+    ############# Parameters for Causal Unbias Predictor ##############
+    ### Implementation for paper "Unbiased Scene Graph Generation from Biased Training"
+    CAUSAL:
+      EFFECT_TYPE: 'none'             # candicates: 'TDE', 'NIE', 'TE', 'none'
+      FUSION_TYPE: 'sum'              # candicates: 'sum', 'gate'         
+      SEPARATE_SPATIAL: False         # separate spatial in union feature
+      CONTEXT_LAYER: "motifs"         # candicates: motifs, vctree, vtranse
+      SPATIAL_FOR_VISION: True
+      EFFECT_ANALYSIS: True
+    ############### Parameters for Transformer Predictor ##############
+    TRANSFORMER:
+      DROPOUT_RATE: 0.1
+      OBJ_LAYER: 4
+      REL_LAYER: 2
+      NUM_HEAD: 8
+      KEY_DIM: 64
+      VAL_DIM: 64
+      INNER_DIM: 2048
+    BGNN_MODULE:
+      EDGE_FEATURES_REPRESENTATION: union
+      GATING_WITH_RELNESS_LOGITS: false
+      GRAPH_HIDDEN_DIM: 512
+      GRAPH_ITERATION_NUM: 3
+      APPLY_GT: False
+      ITERATE_MP_PAIR_REFINE: 3
+      RELATION_CONFIDENCE_AWARE: True
+      MP_ON_VALID_PAIRS: True
+      MP_VALID_PAIRS_NUM: 128
+      RELNESS_MP_WEIGHTING: true
+      RELNESS_MP_WEIGHTING_SCORE_RECALIBRATION_METHOD: learnable_scaling
+      LEARNABLE_SCALING_WEIGHT: (3.12, 0.06)
+      SHARE_PARAMETERS_EACH_ITER: false
+      SHARE_RELATED_MODEL_ACROSS_REFINE_ITER: false
+      SKIP_CONNECTION_ON_OUTPUT: false
+      SPLIT_GRAPH4OBJ_REL: false
+    OBJECT_CLASSIFICATION_MANNER: replace # BGNN HetSGG
+    # RELATION_PROPOSAL_MODEL:  # BGNN
+    #   FOCAL_LOSS_ALPHA: 0.2
+    #   FOCAL_LOSS_GAMMA: 2.0
+    #   EVAL_MODEL_AUC: false
+    #   FIX_MODEL_AT_ITER: 3000
+    #   IGNORE_FOREGROUND_BOXES_PAIRS: false
+    #   METHOD: RelAwareRelFeature
+    #   PAIR_NUMS_AFTER_FILTERING: 128
+    #   PRETRAIN_ITER_RELNESS_MODULE: 2000
+    #   PRETRAIN_RELNESS_MODULE: true
+    #   PRE_CLSER_LOSS: focal_fgbg_norm
+    #   REL_AWARE_PREDICTOR_TYPE: hybrid 
+    #   SET_ON: true
+    #   USE_RELATEDNESS_FOR_PREDICTION_RANKING: false
+    #   USE_SAME_LABEL_WITH_CLSER: false
+    #   VISUAL_FEATURES_ON: True
+    # WORD_EMBEDDING_FEATURES: true
+    RELATION_PROPOSAL_MODEL:  ## HestGG
+      FOCAL_LOSS_ALPHA: 0.2
+      FOCAL_LOSS_GAMMA: 2.0
+      EVAL_MODEL_AUC: false
+      FIX_MODEL_AT_ITER: 3000
+      IGNORE_FOREGROUND_BOXES_PAIRS: false
+      METHOD: "rel_pn"
+      PAIR_NUMS_AFTER_FILTERING: 128
+      PRETRAIN_ITER_RELNESS_MODULE: 2000
+      PRETRAIN_RELNESS_MODULE: false 
+      PRE_CLSER_LOSS: focal_fgbg_norm
+      REL_AWARE_PREDICTOR_TYPE: hybrid 
+      SET_ON: False
+      USE_RELATEDNESS_FOR_PREDICTION_RANKING: false
+      USE_SAME_LABEL_WITH_CLSER: false
+      VISUAL_FEATURES_ON: True
+    WORD_EMBEDDING_FEATURES: true
+DATASETS:
+  ### RS
+  TRAIN: ("STAR_with_attribute_train",)
+  VAL: ("STAR_with_attribute_val",)
+  TEST: ("STAR_with_attribute_test",)
+DATALOADER:
+  SIZE_DIVISIBILITY: 32
+SOLVER:
+  BIAS_LR_FACTOR: 1
+  BASE_LR: 0.001
+  # change when batch size change
+  IMS_PER_BATCH: 1
+  MAX_ITER: 16000
+  WARMUP_ITERS: 500
+  STEPS: (10000, 16000)
+  # end change
+  WARMUP_FACTOR: 0.1
+  WARMUP_METHOD: linear
+  GAMMA: 0.1
+  WEIGHT_DECAY: 0.0001
+  MOMENTUM: 0.9
+  GRAD_NORM_CLIP: 5.0
+  VAL_PERIOD: 2000
+  CHECKPOINT_PERIOD: 2000
+  PRINT_GRAD_FREQ: 4000
+  SCHEDULE:
+    # the following paramters are only used for WarmupReduceLROnPlateau
+    TYPE: "WarmupReduceLROnPlateau"    # WarmupMultiStepLR, WarmupReduceLROnPlateau
+    PATIENCE: 2
+    THRESHOLD: 0.001
+    COOLDOWN: 0
+    FACTOR: 0.1
+    MAX_DECAY_STEP: 3
+
+OUTPUT_DIR: './output/relation_baseline'
+TEST:
+  IMS_PER_BATCH: 1
+  ALLOW_LOAD_FROM_CACHE: False
+  RELATION:
+    SYNC_GATHER: True      # turn on will slow down the evaluation to solve the sgdet test out of memory problem
+    REQUIRE_OVERLAP: False
+    LATER_NMS_PREDICTION_THRES: 0.5
+  CUSTUM_EVAL: False       # eval SGDet model on custum images, output a json
+  CUSTUM_PATH: '.'         # the folder that contains the custum images, only jpg files are allowed  
+
+
+
+Flag : False
+
+filter_method : "PPG"
+RS_Leap: True
+Type : "Large_RS_OBB"
+
+
+Sema_F : True  ## only in test mode, semantical filter
+
+
+Only_val : False
+Only_test : False
+mbs : 512
+ite_resume : 0
+Print_iter: 100
+outpath : None
+val_outpath : None
+test_outpath : None
+
+feat_update_step : 4 ## RPCM
+EXP_nums: 30
+
+BASIC_ENCODER : 'Hybrid-Attention'
+
+# SwanLab 配置
+SWANLAB:
+  ENABLE: False
+  PROJECT: "RDR"
+  EXPERIMENT_NAME: ""
+  LOG_IMG_ITER: 20             # [自定义] 这个参数保持不变，代码中会读取它。
+  LOGDIR: "./outputs/swanlog"
+
+# ==================================================================
+# 新增：图像分层切块（Patching）策略配置
+# ------------------------------------------------------------------
+# 这些参数用于控制 `_process_patches` 函数中的动态切块逻辑。
+# 根据图像的原始尺寸，选择不同的物理切块大小，并将其下采样到模型所需的输入尺寸。
+# ==================================================================
+# ==================================================================
+# 新增：图像分层切块（Patching）策略配置
+# ------------------------------------------------------------------
+# 这些参数用于控制 `_process_patches` 函数中的动态切块逻辑。
+# 根据图像的原始尺寸，选择不同的物理切块大小，并将其下采样到模型所需的输入尺寸。
+# ==================================================================
+PATCHING:
+  MIN_ACCUM_WEIGHT : 1.0
+  MAX_ACCUM_WEIGHT : 1e9
+  # 模型最终接收的输入尺寸。
+  MODEL_INPUT_SIZE: 1024 # 根据你之前的讨论，调整为 2048，以便和你的物理切块策略匹配
+
+  # 策略1: 小/中尺寸图像 (例如：最大边长小于等于 4000px)
+  PATCH_STRATEGY_LEVEL1:
+    THRESHOLD: 4000         # 图像最大边长小于等于此值时，应用此策略
+    PHYSICAL_SIZE: 1024     # 物理切块尺寸，即从原始图像中裁剪的像素尺寸
+    OVERLAP_RATIO: 0.15     # 切块间的重叠比例 (例如 0.15 表示 15% 重叠)
+
+  # 策略2: 大尺寸图像 (例如：最大边长大于 4000px 且小于等于 12000px)
+  PATCH_STRATEGY_LEVEL2:
+    THRESHOLD: 12000        # 图像最大边长小于等于此值时，应用此策略
+    PHYSICAL_SIZE: 2048     # 物理切块尺寸 (例如 2048x2048)，将被下采样到 MODEL_INPUT_SIZE
+    OVERLAP_RATIO: 0.15     # 切块间的重叠比例
+
+  # 策略3: 超大尺寸图像 (例如：最大边长大于 12000px)
+  PATCH_STRATEGY_LEVEL3:
+    PHYSICAL_SIZE: 4096     # 物理切块尺寸 (例如 4096x4096)，将被下采样到 MODEL_INPUT_SIZE
+    OVERLAP_RATIO: 0.2      # 建议为高下采样率的切块设置略高的重叠，以弥补细节损失
+
+  USE_REL_SCORES_TRAIN : False
+  USE_REL_SCORES_TEST : False
+
+  USE_FALLBACK_TRAIN : True
+  # [新增] 全局记忆模块核心配置
+  GLOBAL_MEMORY:
+    ENABLE: True               # 总开关
+    EMBED_DIM: 4096            # 交互特征维度，需与代码中 4096D 对应
+    ENABLE_GTBOX: True         # enable global_memory in Predcls/Sgcls GT-box patch train/eval
+
+    # 显存优化关键：分组大小
+    # 20G 显存建议设为 2；若依然 OOM 则设为 1；若显存富余可设为 4
+    GROUP_SIZE: 4
+
+    # 训练策略：Hungarian 匹配
+    # 训练时除了匹配 GT 的框，额外保留的高分预测框数量
+    TRAIN_TOPK: 350
+    # Hungarian 匹配的旋转 IoU 阈值
+    IOU_THR: 0.3
+
+    # 验证/测试策略：Top-K 筛选
+    # 验证阶段没有 GT，按置信度保留前 N 个框进入 Transformer
+    # 20G 显存建议 100~200，数值越大显存占用呈平方级增长
+    TEST_TOPK: 350
+
+  # 训练梯度累加权重控制
+  MIN_ACCUM_WEIGHT: 1.0
+  MAX_ACCUM_WEIGHT: 1e9
+
+  # 之前代码中提到的 Fallback 权重补充
+  USE_FALLBACK_TRAIN: True
+
+
+  # ------------------------------------------------------------------
+  # 新增：关系感知窗口 (Relation Patch) 生成策略配置
+  # 这些参数控制自适应生成关系窗口的行为。
+  # ------------------------------------------------------------------
+  RELATION_PATCH:
+    # ===== 生成方法 =====
+    ENABLE: True
+    METHOD: greedy
+
+    # greedy 内部（候选窗覆盖判断，偏“可见性”）
+    # 注意：这不是洞边评估口径；它可以更松一些
+    REL_STRONG_THR: 0.30
+    REL_WEAK_THR: 0.05
+    MIN_GAIN_PER_WIN: 2
+    PAD_SCALE: 1.3
+
+    # 兼容旧字段（如果你有别处还在读）
+    COVERAGE_IOF_THR: 0.4
+
+    # ===== 关系窗最大物理大小（按当前层 physical_patch_size 限制）=====
+    MAX_PHYSICAL_MULT: 2.0    # 1.0 表示关系窗最大不超过本层 physical_patch_size
+
+    # ===== 合并阶段预算（真正控制新增 patch 数）=====
+    MAX_ADD_REL_WINDOWS: 64     # 最多新增多少个 relation windows（强烈建议从小到大调）
+
+    # ===== merge 去重 =====
+    DUPLICATE_IOU_THRESHOLD: 0.98
+
+    # ===== 旧逻辑字段（仍保留，兼容 union-coverage merge）=====
+    COVER_THRESHOLD: 0.85
+    CLUSTER_IOU_THRESHOLD: 0.1
+    MIN_CLUSTER_SIZE: 5
+    MAX_WINDOW_SIZE_MULTIPLIER: 2.0
+    POSITIVE_ONLY: True
+    MAX_EXTRA_WINDOWS: 64
+
+    # coverage_mode 等你原来的字段也保留
+    COVERAGE_MODE: online
+    COVERAGE_GPU: False
+    COVERAGE_CHUNK: 1024
+    COVERAGE_FP16: False
+
+# ==================================================================
+# 调试可视化开关 (可独立于 SwanLab，用于本地保存图片)
+# ------------------------------------------------------------------
+# 这些开关控制 `_process_patches` 函数中的调试可视化功能。
+# DEBUG_ASSIGN_ACTIVE: 控制检测框分配的可视化。
+# DEBUG_FILTER_ACTIVE: 控制 GT 目标过滤的可视化。
+# ==================================================================
+# ==================================================================
+# 调试可视化开关 (可独立于 SwanLab，用于本地保存图片)
+# ------------------------------------------------------------------
+FALLBACK_LOSS_WEIGHT : 0.2

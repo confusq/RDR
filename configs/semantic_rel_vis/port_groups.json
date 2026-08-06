@@ -1,0 +1,59 @@
+{
+  "object_aliases": {
+    "ship": ["ship", "boat"],
+    "dock": ["dock"],
+    "breakwater": ["breakwater"]
+  },
+  "predicate_pretty_map": {
+    "parallelly docked at": "parallel_docked_at",
+    "isolatedly docked at": "isolated_docked_at",
+    "randomly docked at": "random_docked_at",
+    "docked alongside with": "docked_alongside",
+    "not docked alongside with": "not_docked_alongside",
+    "docking at the same dock with": "same_dock",
+    "docking at the different dock with": "diff_dock",
+    "docking at the same breakwater with": "same_breakwater"
+  },
+  "groups": [
+    {
+      "name": "port_ship_dock",
+      "title": "port_ship_dock",
+      "enabled": true,
+      "color": [0, 215, 255],
+      "max_edges_per_panel": 12,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["ship"],
+          "object_names": ["dock"],
+          "predicate_names": [
+            "parallelly docked at",
+            "isolatedly docked at",
+            "randomly docked at"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "port_ship_ship",
+      "title": "port_ship_ship",
+      "enabled": true,
+      "color": [255, 120, 0],
+      "max_edges_per_panel": 12,
+      "pred_score_thresh": 0.2,
+      "rules": [
+        {
+          "subject_names": ["ship"],
+          "object_names": ["ship"],
+          "predicate_names": [
+            "docked alongside with",
+            "not docked alongside with",
+            "docking at the same dock with",
+            "docking at the different dock with",
+            "docking at the same breakwater with"
+          ]
+        }
+      ]
+    }
+  ]
+}

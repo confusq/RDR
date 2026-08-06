@@ -1,0 +1,56 @@
+
+.idea/
+.vscode/
+.pytest_cache/
+pytest-cache-files-*/
+.codegpt__pycache__/
+.DS_Store
+
+# Large local data / generated visualization files
+/tools/STAR_relationships_v1.json
+
+# experiment outputs
+Checkpoints/
+test/
+runs/
+runs_inference/
+outputs/
+output/
+logs/
+log/
+debug_visualizations/
+
+# model / eval / dataset artifacts
+*.pytorch
+*.pth
+*.pt
+*.ckpt
+*.pkl
+*.h5
+*.npy
+*.npz
+
+# logs
+*.log
+
+# cache
+__pycache__/
+*.pyc
+*.pyo
+
+# locally compiled extensions
+*.so
+*.pyd
+
+# large visualization artifacts
+*.jpg
+*.jpeg
+*.png
+!docs/assets/
+!docs/assets/*.png
+
+# local notes and office artifacts
+*.docx
+*.xlsx
+*.fig
+*.asv
