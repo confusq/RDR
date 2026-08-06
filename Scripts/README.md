@@ -35,16 +35,6 @@ bash Scripts/sgcls.sh test /path/to/sgcls_checkpoint.pth
 bash Scripts/sgdet.sh test /path/to/sgdet_checkpoint.pth
 ```
 
-## Configuration Check
-
-```bash
-bash Scripts/predcls.sh dry_run
-bash Scripts/sgcls.sh dry_run
-bash Scripts/sgdet.sh dry_run
-```
-
-The dry run prints the task flags, RDR configuration, schedule, paths, and
-resolved Python command without starting an experiment.
 
 ## Optional Environment Variables
 
