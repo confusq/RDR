@@ -82,13 +82,6 @@ bash Scripts/sgcls.sh test /path/to/sgcls_checkpoint.pth
 bash Scripts/sgdet.sh test /path/to/sgdet_checkpoint.pth
 ```
 
-To inspect the resolved configuration without starting an experiment:
-
-```bash
-bash Scripts/predcls.sh dry_run
-bash Scripts/sgcls.sh dry_run
-bash Scripts/sgdet.sh dry_run
-```
 
 ## Configuration Notes
 
